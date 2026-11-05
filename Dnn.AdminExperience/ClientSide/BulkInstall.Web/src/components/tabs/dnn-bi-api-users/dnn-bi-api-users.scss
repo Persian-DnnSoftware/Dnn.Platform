@@ -130,3 +130,40 @@
     }
   }
 }
+
+
+// START Persian-DnnSoftware
+@mixin rtl-styles {
+  direction: rtl;
+  text-align: right;
+  font-family: Vazirmatn,Tahome;
+
+  .panel-heading dnn-button {
+    margin-left: 0;
+    margin-right: auto;
+    font-family: Vazirmatn,Tahome;
+  }
+
+  .table th,
+  .table td {
+    text-align: right;
+  }
+
+  .credentials .credential-row .credential-value {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+  }
+}
+
+:host-context([dir="rtl"]),
+:host-context(.rtl) {
+  @include rtl-styles;
+}
+
+:host([dir="rtl"]),
+:host(.rtl),
+.rtl {
+  @include rtl-styles;
+}
+// END Persian-DnnSoftware

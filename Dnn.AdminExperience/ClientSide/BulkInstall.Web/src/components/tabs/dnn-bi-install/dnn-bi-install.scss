@@ -65,3 +65,29 @@
     justify-content: flex-end;
   }
 }
+
+
+// START Persian-DnnSoftware
+@mixin rtl-styles {
+  direction: rtl;
+  text-align: right;
+  font-family: Vazirmatn,Tahome;
+}
+
+:host-context([dir="rtl"]),
+:host-context(.rtl) {
+  @include rtl-styles;
+}
+
+:host([dir="rtl"]),
+:host(.rtl),
+.rtl {
+  @include rtl-styles;
+  button{
+    font-family: Vazirmatn,Tahome;
+  }
+  dnn-button {
+    font-family: Vazirmatn,Tahome;
+  }
+}
+// END Persian-DnnSoftware
