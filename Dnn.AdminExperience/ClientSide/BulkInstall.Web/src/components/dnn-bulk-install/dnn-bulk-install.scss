@@ -23,3 +23,57 @@
     }
   }
 }
+
+
+// START Persian-DnnSoftware
+@mixin rtl-styles {
+  direction: rtl;
+  text-align: right;
+  // START persian-dnnsoftware
+  --bulk-install-font-family: Vazirmatn, Tahoma;
+  // END persian-dnnsoftware
+  font-family: Vazirmatn,Tahome;
+}
+
+:host-context([dir="rtl"]),
+:host-context(.rtl) {
+  @include rtl-styles;
+
+  .container {
+    // START persian-dnnsoftware
+    dnn-tabs {
+      --bulk-install-tabs-font-family: Vazirmatn, Tahoma;
+    }
+    // END persian-dnnsoftware
+
+    button{
+      font-family: Vazirmatn,Tahome;
+    }
+  }
+
+  button{
+    font-family: Vazirmatn,Tahome;
+  }
+}
+
+:host([dir="rtl"]),
+:host(.rtl),
+.rtl {
+  @include rtl-styles;
+  .container {
+    // START persian-dnnsoftware
+    dnn-tabs {
+      --bulk-install-tabs-font-family: Vazirmatn, Tahoma;
+    }
+    // END persian-dnnsoftware
+
+    button{
+      font-family: Vazirmatn,Tahome;
+    }
+  }
+
+  button{
+    font-family: Vazirmatn,Tahome;
+  }
+}
+// END Persian-DnnSoftware
