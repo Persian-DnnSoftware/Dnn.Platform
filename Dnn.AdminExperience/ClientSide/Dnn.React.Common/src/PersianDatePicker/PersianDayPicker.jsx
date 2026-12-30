@@ -3,6 +3,7 @@ import React, { Component } from "react";
 import PropTypes from "prop-types";
 import {
     addJalaliMonths,
+    getJalaliMonthLength,
     isSameDay,
     PERSIAN_MONTHS,
     PERSIAN_WEEKDAYS,
@@ -11,22 +12,32 @@ import {
     toJalali
 } from "./calendarUtils";
 
+const getValidMonth = date => startOfJalaliMonth(date)
+    || startOfJalaliMonth(new Date())
+    || startOfJalaliMonth(new Date(2000, 0, 1));
+
 class PersianDayPicker extends Component {
     constructor(props) {
         super(props);
-        this.state = { month: startOfJalaliMonth(props.month || props.initialMonth || new Date()) };
+        this.state = { month: getValidMonth(props.month || props.initialMonth) };
     }
 
     componentDidUpdate(prevProps) {
         const previousMonth = prevProps.month || prevProps.initialMonth;
         const nextMonth = this.props.month || this.props.initialMonth;
-        if (nextMonth && previousMonth && nextMonth.getTime() !== previousMonth.getTime()) {
-            this.setState({ month: startOfJalaliMonth(nextMonth) });
+        if (nextMonth !== previousMonth) {
+            const month = getValidMonth(nextMonth);
+            if (this.state.month.getTime() !== month.getTime()) {
+                this.setState({ month });
+            }
         }
     }
 
     moveMonth(amount) {
         const month = startOfJalaliMonth(addJalaliMonths(this.state.month, amount));
+        if (!month) {
+            return;
+        }
         this.setState({ month });
         if (this.props.onMonthChange) {
             this.props.onMonthChange(month);
@@ -46,7 +57,8 @@ class PersianDayPicker extends Component {
 
     isDisabled(date) {
         const { disabledDays, fromMonth } = this.props;
-        if (fromMonth && date < startOfJalaliMonth(fromMonth)) {
+        const firstAllowedMonth = fromMonth ? startOfJalaliMonth(fromMonth) : null;
+        if (firstAllowedMonth && date < firstAllowedMonth) {
             return true;
         }
         if (typeof disabledDays === "function") {
@@ -73,27 +85,28 @@ class PersianDayPicker extends Component {
     }
 
     render() {
-        const jalaliMonth = toJalali(this.state.month);
-        const firstDay = toGregorianDate(jalaliMonth.jy, jalaliMonth.jm, 1, this.state.month);
-        const nextMonth = addJalaliMonths(firstDay, 1);
-        const lastDay = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), nextMonth.getDate() - 1);
-        const monthLength = toJalali(lastDay).jd;
+        const month = getValidMonth(this.state.month);
+        const jalaliMonth = toJalali(month);
+        const firstDay = toGregorianDate(jalaliMonth.jy, jalaliMonth.jm, 1, month);
+        const monthLength = getJalaliMonthLength(jalaliMonth.jy, jalaliMonth.jm);
         const leadingCells = (firstDay.getDay() + 1) % 7;
         const cells = [];
         const firstAllowedMonth = this.props.fromMonth ? startOfJalaliMonth(this.props.fromMonth) : null;
-        const previousMonthDisabled = firstAllowedMonth && this.state.month <= firstAllowedMonth;
+        const previousMonthDisabled = !addJalaliMonths(month, -1)
+            || (firstAllowedMonth && month <= firstAllowedMonth);
+        const nextMonthDisabled = !addJalaliMonths(month, 1);
 
         for (let i = 0; i < leadingCells; i++) {
             cells.push(<span className="DayPicker-Day DayPicker-Day--outside" key={`empty-${i}`} />);
         }
         for (let day = 1; day <= monthLength; day++) {
-            cells.push(this.renderDay(toGregorianDate(jalaliMonth.jy, jalaliMonth.jm, day, this.state.month), day));
+            cells.push(this.renderDay(toGregorianDate(jalaliMonth.jy, jalaliMonth.jm, day, month), day));
         }
 
         return <div className="DayPicker" dir="rtl">
             <div className="DayPicker-NavBar">
                 <button type="button" disabled={previousMonthDisabled} className="DayPicker-NavButton DayPicker-NavButton--prev" onClick={() => !previousMonthDisabled && this.moveMonth(-1)}>ماه قبل</button>
-                <button type="button" className="DayPicker-NavButton DayPicker-NavButton--next" onClick={() => this.moveMonth(1)}>ماه بعد</button>
+                <button type="button" disabled={nextMonthDisabled} className="DayPicker-NavButton DayPicker-NavButton--next" onClick={() => !nextMonthDisabled && this.moveMonth(1)}>ماه بعد</button>
             </div>
             <div className="DayPicker-Caption">{PERSIAN_MONTHS[jalaliMonth.jm - 1]} {jalaliMonth.jy}</div>
             <div className="DayPicker-Weekdays">
